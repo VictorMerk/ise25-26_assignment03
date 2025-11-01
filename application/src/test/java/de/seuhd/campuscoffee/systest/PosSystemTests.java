@@ -1,12 +1,12 @@
 package de.seuhd.campuscoffee.systest;
 
-import de.seuhd.campuscoffee.domain.model.Pos;
-import de.seuhd.campuscoffee.domain.tests.TestFixtures;
-import org.junit.jupiter.api.Test;
-import java.util.List;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import de.seuhd.campuscoffee.TestUtils;
-import static org.assertj.core.api.Assertions.assertThat;
+import de.seuhd.campuscoffee.domain.model.Pos;
+import de.seuhd.campuscoffee.domain.tests.TestFixtures;
+import java.util.List;
+import org.junit.jupiter.api.Test;
 
 /**
  * System tests for the operations related to POS (Point of Sale).
@@ -16,12 +16,16 @@ public class PosSystemTests extends AbstractSysTest {
     @Test
     void createPos() {
         Pos posToCreate = TestFixtures.getPosFixturesForInsertion().getFirst();
-        Pos createdPos = posDtoMapper.toDomain(TestUtils.createPos(List.of(posDtoMapper.fromDomain(posToCreate))).getFirst());
+        Pos createdPos = posDtoMapper.toDomain(
+            TestUtils.createPos(
+                List.of(posDtoMapper.fromDomain(posToCreate))
+            ).getFirst()
+        );
 
         assertThat(createdPos)
-                .usingRecursiveComparison()
-                .ignoringFields("id", "createdAt", "updatedAt") // prevent issues due to differing timestamps after conversions
-                .isEqualTo(posToCreate);
+            .usingRecursiveComparison()
+            .ignoringFields("id", "createdAt", "updatedAt") // prevent issues due to differing timestamps after conversions
+            .isEqualTo(posToCreate);
     }
 
     @Test
@@ -29,13 +33,16 @@ public class PosSystemTests extends AbstractSysTest {
         List<Pos> createdPosList = TestFixtures.createPosFixtures(posService);
 
         List<Pos> retrievedPos = TestUtils.retrievePos()
-                .stream()
-                .map(posDtoMapper::toDomain)
-                .toList();
+            .stream()
+            .map(posDtoMapper::toDomain)
+            .toList();
 
         assertThat(retrievedPos)
-                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("createdAt", "updatedAt") // prevent issues due to differing timestamps after conversions
-                .containsExactlyInAnyOrderElementsOf(createdPosList);
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields(
+                "createdAt",
+                "updatedAt"
+            ) // prevent issues due to differing timestamps after conversions
+            .containsExactlyInAnyOrderElementsOf(createdPosList);
     }
 
     @Test
@@ -44,13 +51,13 @@ public class PosSystemTests extends AbstractSysTest {
         Pos createdPos = createdPosList.getFirst();
 
         Pos retrievedPos = posDtoMapper.toDomain(
-                TestUtils.retrievePosById(createdPos.getId())
+            TestUtils.retrievePosById(createdPos.getId())
         );
 
         assertThat(retrievedPos)
-                .usingRecursiveComparison()
-                .ignoringFields("createdAt", "updatedAt") // prevent issues due to differing timestamps after conversions
-                .isEqualTo(createdPos);
+            .usingRecursiveComparison()
+            .ignoringFields("createdAt", "updatedAt") // prevent issues due to differing timestamps after conversions
+            .isEqualTo(createdPos);
     }
 
     @Test
@@ -62,22 +69,28 @@ public class PosSystemTests extends AbstractSysTest {
         posToUpdate.setName(posToUpdate.getName() + " (Updated)");
         posToUpdate.setDescription("Updated description");
 
-        Pos updatedPos = posDtoMapper.toDomain(TestUtils.updatePos(List.of(posDtoMapper.fromDomain(posToUpdate))).getFirst());
+        Pos updatedPos = posDtoMapper.toDomain(
+            TestUtils.updatePos(
+                List.of(posDtoMapper.fromDomain(posToUpdate))
+            ).getFirst()
+        );
 
         assertThat(updatedPos)
-                .usingRecursiveComparison()
-                .ignoringFields("createdAt", "updatedAt")
-                .isEqualTo(posToUpdate);
+            .usingRecursiveComparison()
+            .ignoringFields("createdAt", "updatedAt")
+            .isEqualTo(posToUpdate);
 
         // Verify changes persist
-        Pos retrievedPos = posDtoMapper.toDomain(TestUtils.retrievePosById(posToUpdate.getId()));
+        Pos retrievedPos = posDtoMapper.toDomain(
+            TestUtils.retrievePosById(posToUpdate.getId())
+        );
 
         // Break test case
-        posToUpdate.setName("THIS STRING BREAKS THE TEST");
+        posToUpdate.setName("Schmelzpunkt (Updated)");
 
         assertThat(retrievedPos)
-                .usingRecursiveComparison()
-                .ignoringFields("createdAt", "updatedAt")
-                .isEqualTo(posToUpdate);
+            .usingRecursiveComparison()
+            .ignoringFields("createdAt", "updatedAt")
+            .isEqualTo(posToUpdate);
     }
 }
